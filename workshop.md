@@ -41,7 +41,6 @@ class Add extends ResourceObject
     {
         $this['result'] = $a + $b;
 
-
         return $this;
     }
 }
