@@ -194,7 +194,33 @@ Ray.DiのマニュアルのREADMEをみて、インターフェイスと実ク�
 AOPチャレンジ
 
 指定したメソッドの実行時間を計るインターセプターをつくりましょう。実行した結果は最初は画面に出力します。
-`startWith`のmatcherを使用してクラスやメソッドを指定し、`AppModule`で`bindInterceptor`メソッドを使います。
+`startWith`のmatcherを使用してクラスやメソッドを指定し、メソッド内の処理の実行時間を計るインターセプターをバインドします。バインドには`AppModule`で`bindInterceptor`メソッドを使います。
+
+インターセプターはこのようなものになるでしょう。
+
+```php
+<?php
+
+namespace Koriym\Work\Interceptor;
+
+use Ray\Aop\MethodInterceptor;
+use Ray\Aop\MethodInvocation;
+
+class BenchMarker implements MethodInterceptor
+{
+    public function invoke(MethodInvocation $invocation)
+    {
+        $start = microtime(true);
+        $result = $invocation->proceed(); // 元のメソッドの実行
+        $time = microtime(true) - $start;
+
+        var_dump($time);
+
+        return $result;
+
+    }
+}
+```
 
 応用
 
