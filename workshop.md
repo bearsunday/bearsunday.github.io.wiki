@@ -30,7 +30,7 @@ Generating autoload files
 ```php
 <?php
 
-namespace Koriym\Calc\Resource\App;
+namespace Koriym\Work\Resource\App;
 
 use BEAR\Resource\ResourceObject;
 
