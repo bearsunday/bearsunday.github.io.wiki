@@ -143,7 +143,7 @@ namespace Koriym\Work\Resource\Calc;
 use BEAR\Resource\ResourceObject;
 use BEAR\Sunday\Inject\ResourceInject;
 
-class Index extends ResourceObject
+class Calc extends ResourceObject
 {
     use ResourceInject;
 
