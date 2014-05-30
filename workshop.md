@@ -1,0 +1,181 @@
+アプリケーションインストール
+
+```
+$ mkdir ~/bear-workshop
+$ cd bear-workshop/
+$ composer create-project bear/skeleton Koriym.Work
+Installing bear/skeleton (0.10.0)
+  - Installing bear/skeleton (0.10.0)
+    Loading from cache
+```
+
+フレームワークのインストール
+
+`BEAR.Sunday`フレームワークを依存としてインストールします。
+```
+$ cd Koriym.Work
+$ composer install
+
+Loading composer repositories with package information
+Installing dependencies (including require-dev)
+  - Installing aura/installer-default (1.0.0)
+    Loading from cache
+ ...
+Writing lock file
+Generating autoload files
+```
+
+リソースファイルの作成
+
+```php
+<?php
+
+namespace Koriym\Calc\Resource\App;
+
+use BEAR\Resource\ResourceObject;
+
+class Add extends ResourceObject
+{
+
+    public function onGet($a, $b)
+    {
+        $this['result'] = $a + $b;
+
+
+        return $this;
+    }
+}
+```
+
+コンソールからアクセスしてみます。まずはエラー、必要な引き数を渡していません。
+
+```
+400 Bad Request
+…
+[BODY]
+```
+
+40Xのエラーはリクエストに問題があるエラーです。
+次は引き数をつけて正しいリクエスト
+
+```
+$ php bootstrap/contexts/api.php get 'app://self/add?a=1&b=2'
+````
+
+```
+200 OK
+content-type: ["application\/hal+json; charset=UTF-8"]
+cache-control: ["no-cache"]
+date: ["Fri, 30 May 2014 15:16:49 GMT"]
+[BODY]
+result 3,
+
+[VIEW]
+{
+    "result": 3,
+    "_links": {
+        "self": {
+            "href": "http://localhost/app/add/?a=1&b=2"
+        }
+    }
+}
+```
+計算結果が[BODY]に入りその表現が[VIEW]として表されてます。
+これをweb APIサービスにしてみましょう。
+
+```
+$ php -S 0.0.0.0:8081 bootstrap/contexts/api.php 
+```
+
+RESTクライアントで確かめます。
+
+次はWebサイトです。最初から用意されているIndexスクリプトを使用します。
+
+まずはコンソールでアクセスします。
+
+```
+$ php bootstrap/contexts/dev.php get /
+```
+
+```
+200 OK
+cache-control: ["no-cache"]
+date: ["Fri, 30 May 2014 15:36:12 GMT"]
+[BODY]
+greeting Hello BEAR.Sunday,
+
+[VIEW]
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <title>BEAR.Sunday</title>
+    <link href="//netdna.bootstrapcdn.com/bootswatch/3.0.0/united/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <h2>Hello BEAR.Sunday</h2>
+    <p>template engine: twig</p>
+</div>
+</body>
+</html>
+```
+
+同じスクリプトでwebサーバーを立てる事もできます。
+
+```
+$ php -S 0.0.0.0:8082 -t var/www/ bootstrap/contexts/dev.php
+```
+Webブラウザで0.0.0.0:8082にアクセスします。
+
+計算ページをつくるために、Addリソースにアクセスするページリソースを作成します。
+
+**src/Resource/Page/Calc.php**
+```php
+<?php
+
+namespace Koriym\Work\Resource\Calc;
+
+use BEAR\Resource\ResourceObject;
+use BEAR\Sunday\Inject\ResourceInject;
+
+class Index extends ResourceObject
+{
+    use ResourceInject;
+
+    public function onGet($a, $b)
+    {
+        $add = $this->resource
+            ->get
+            ->uri('app://self/add')
+            ->withQuery(['a' => $a, 'b' => $b])
+            ->request();
+        $this['add'] = $add;
+
+        return $this;
+    }
+}
+```
+
+**src/Resource/Page/Calc.twig**
+
+```
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+</head>
+<body>
+<div class="container">
+    <h2>{{ a }} + {{ b }} = {{ add.result }}</h2>
+</div>
+</body>
+</html>
+
+```
+アクセスしてみましょう。
+
+`http://0.0.0.0:8082/calc?a=1&b=2`
+
+
+
+
