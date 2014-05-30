@@ -137,7 +137,7 @@ Webブラウザで0.0.0.0:8082にアクセスします。
 ```php
 <?php
 
-namespace Koriym\Work\Resource\Calc;
+namespace Kumamidori\Work\Resource\Page;
 
 use BEAR\Resource\ResourceObject;
 use BEAR\Sunday\Inject\ResourceInject;
@@ -153,6 +153,8 @@ class Calc extends ResourceObject
             ->uri('app://self/add')
             ->withQuery(['a' => $a, 'b' => $b])
             ->request();
+        $this['a'] = $a;
+        $this['b'] = $b;
         $this['add'] = $add;
 
         return $this;
