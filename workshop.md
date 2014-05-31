@@ -181,6 +181,12 @@ class Calc extends ResourceObject
 
 `http://0.0.0.0:8082/calc?a=1&b=2`
 
+二度リクエストすると、以下のエラーが出ます。キャッシュをクリアするとok。
+
+> ErrorException
+E_RECOVERABLE_ERROR: Argument 1 passed to BEAR\Package\Dev\Dev::setApp() must be an instance of BEAR\Sunday\Extension\Application\AppInterface, instance of Koriym\Work\Resource\Page\Calc given, called in .../bear-workshop/Koriym.Work/bootstrap/contexts/dev.php on line 48 and defined
+
+
 DIチャレンジ
 
 この結果をログします。ログにはmonologを使いますが`new`で作成しないでPSR3のログインターフェイスを介してログを受け取ります。
