@@ -137,7 +137,7 @@ Webブラウザで0.0.0.0:8082にアクセスします。
 ```php
 <?php
 
-namespace Kumamidori\Work\Resource\Page;
+namespace Koriym\Work\Resource\Page;
 
 use BEAR\Resource\ResourceObject;
 use BEAR\Sunday\Inject\ResourceInject;
