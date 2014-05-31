@@ -196,7 +196,7 @@ DIチャレンジ
 ログオブジェクトは以下で取得できます。ロガーインターフェイスは`vendor/psr/log`にあります。
 
 ```
-$ composer require monolog/monolog ~1.0
+$ composer require monolog/monolog "~1.0"
 ```
 
 ヒント2
