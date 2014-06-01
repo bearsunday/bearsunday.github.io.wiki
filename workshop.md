@@ -27,6 +27,7 @@ Generating autoload files
 
 ## アプリケーションリソースファイルの作成
 
+**src/Resource/App/Add.php**
 ```php
 <?php
 
