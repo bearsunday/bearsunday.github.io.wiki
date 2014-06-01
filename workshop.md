@@ -50,7 +50,7 @@ class Add extends ResourceObject
 コンソールからアクセスしてみます。まずはエラー、必要な引き数を渡していません。
 
 ```
-php bootstrap/contexts/api.php get 'app://self/add'
+$ php bootstrap/contexts/api.php get 'app://self/add'
 ```
 
 ```
