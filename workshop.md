@@ -1,4 +1,4 @@
-アプリケーションインストール
+## アプリケーションインストール
 
 ```
 $ mkdir ~/bear-workshop
@@ -9,7 +9,7 @@ Installing bear/skeleton (0.10.0)
     Loading from cache
 ```
 
-フレームワークのインストール
+## フレームワークのインストール
 
 `BEAR.Sunday`フレームワークを依存としてインストールします。
 ```
@@ -25,7 +25,7 @@ Writing lock file
 Generating autoload files
 ```
 
-リソースファイルの作成
+## アプリケーションリソースファイルの作成
 
 ```php
 <?php
@@ -83,14 +83,17 @@ result 3,
     }
 }
 ```
+
 計算結果が[BODY]に入りその表現が[VIEW]として表されてます。
-これをweb APIサービスにしてみましょう。
+これをWeb APIサービスにしてみましょう。
 
 ```
 $ php -S 0.0.0.0:8081 bootstrap/contexts/api.php 
 ```
 
 RESTクライアントで確かめます。
+
+## Webサイトの確認
 
 次はWebサイトです。最初から用意されているIndexページのスクリプトを使用します。
 
@@ -124,12 +127,15 @@ greeting Hello BEAR.Sunday,
 </html>
 ```
 
-同じスクリプトでwebサーバーを立てる事もできます。
+同じスクリプトでWebサーバーを立てる事もできます。
 
 ```
 $ php -S 0.0.0.0:8082 -t var/www/ bootstrap/contexts/dev.php
 ```
+
 Webブラウザで0.0.0.0:8082にアクセスします。
+
+## ページリソースファイルの作成
 
 計算ページをつくるために、Addリソースにアクセスするページリソースを作成します。
 
@@ -163,7 +169,6 @@ class Calc extends ResourceObject
 ```
 
 **src/Resource/Page/Calc.twig**
-
 ```
 <!DOCTYPE html>
 <html lang="ja">
@@ -175,8 +180,8 @@ class Calc extends ResourceObject
 </div>
 </body>
 </html>
-
 ```
+
 アクセスしてみましょう。
 
 `http://0.0.0.0:8082/calc?a=1&b=2`
@@ -194,7 +199,7 @@ in .../bear-workshop/Koriym.Work/vendor/bear/package/src-dev/Dev/Dev.php on line
 ```
 ---
 
-DIチャレンジ
+## DIチャレンジ
 
 この結果をログします。ログにはmonologを使いますが`new`で作成しないでPSR3のログインターフェイスを介してログを受け取ります。
 
@@ -208,8 +213,7 @@ $ composer require monolog/monolog "~1.0"
 ヒント2
 Ray.DiのマニュアルのREADMEをみて、インターフェイスと実クラスをバインドします。バインドはAppModuleに直接かいてもいいでしょう。バインドにはProviderバインディングを使います。
 
-
-AOPチャレンジ
+## AOPチャレンジ
 
 指定したメソッドの実行時間を計るインターセプターをつくりましょう。実行した結果は最初は画面に出力します。
 `startWith`のmatcherを使用してクラスやメソッドを指定し、メソッド内の処理の実行時間を計るインターセプターをバインドします。バインドには`AppModule`で`bindInterceptor`メソッドを使います。
