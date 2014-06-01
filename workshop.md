@@ -188,6 +188,10 @@ class Calc extends ResourceObject
 E_RECOVERABLE_ERROR: Argument 1 passed to BEAR\Package\Dev\Dev::setApp() must be an instance of BEAR\Sunday\Extension\Application\AppInterface, instance of Koriym\Work\Resource\Page\Calc given, called in .../bear-workshop/Koriym.Work/bootstrap/contexts/dev.php on line 48 and defined
 in .../bear-workshop/Koriym.Work/vendor/bear/package/src-dev/Dev/Dev.php on line 81
 
+問題 ray/diの依存の問題でした。`composer.json`のrequireに以下を追記し`composer update`すると解決します。
+```
+"ray/di": "dev-master"
+```
 ---
 
 DIチャレンジ
