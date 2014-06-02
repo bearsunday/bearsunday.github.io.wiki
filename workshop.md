@@ -299,12 +299,13 @@ class Add extends ResourceObject
 
 コンストラクタに`@Inject`アノテーションを付けたので、定義されているバインディングに従い、実行時には実クラスのインスタンスが入ってくるというわけです。
 
-## AOPチャレンジ
+## AOPで実行時間を計測する処理を差し込んでみる
 
-指定したメソッドの実行時間を計るインターセプターをつくりましょう。実行した結果は最初は画面に出力します。
-`startWith`のmatcherを使用してクラスやメソッドを指定し、メソッド内の処理の実行時間を計るインターセプターをバインドします。バインドには`AppModule`で`bindInterceptor`メソッドを使います。
+指定したメソッドの実行時間を計るインターセプターを作って、測定した結果を画面に出力してみましょう。
 
-インターセプターはこのようなものになるでしょう。
+インターセプターを実装し、それを対象のメソッドにバインドするだけで実装できます。
+
+まずはインターセプターを実装しましょう。
 
 ```php
 <?php
@@ -329,6 +330,43 @@ class BenchMarker implements MethodInterceptor
     }
 }
 ```
+
+次に、このインターセプターを`Add`クラスの`onGet()`メソッドにバインドします。インターセプターのバインドは、`AppModule`の`bindInterceptor`メソッドで行います。
+
+「どのメソッドにどのインターセプターをバインドするか」の指定には、matcherを使用します。matcherで指定したメソッドに対し、1つまたは複数のインターセプターをバインドすることが出来ます。
+
+matcherはいくつかのマッチング機能を提供していますが、まずは、クラス名やメソッド名の前方一致文字列でマッチングする`startsWith`を使用してみましょう。
+
+```php
+<?php
+
+namespace Koriym\Work\Module;
+
+use BEAR\Package\Module\Package\StandardPackageModule;
+use Koriym\Work\Interceptor\BenchMarker;
+use Ray\Di\AbstractModule;
+use Ray\Di\Di\Inject;
+use Ray\Di\Di\Named;
+
+class AppModule extends AbstractModule
+{
+    // 〜略〜
+
+    protected function configure()
+    {
+        $this->install(new StandardPackageModule('Koriym\Work', $this->context, dirname(dirname(__DIR__))));
+
+        $this->bind('Psr\Log\LoggerInterface')->toProvider('Koriym\Work\Module\Provider\MonologLoggerProvider');
+
+        $this->bindInterceptor($this->matcher->startsWith('Koriym\Work\Resource\App\Add'), $this->matcher->any(), [new BenchMarker()]);
+
+        // 〜略〜
+    }
+}
+```
+
+これで、`Add`クラスのすべてのメソッドに対して`BenchMarker`がバインドされました。
+実行してみて、画面に`var_dump`の結果が表示されることを確認しましょう。
 
 ### 応用1
 `@Benchmark`とアノテーションをつけたメソッドにインターセプターをバインドするように変更しましょう。
