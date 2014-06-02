@@ -209,20 +209,19 @@ in .../bear-workshop/Koriym.Work/vendor/bear/package/src-dev/Dev/Dev.php on line
 ```
 ---
 
-## DIを使ってログ機能を追加してみる
+## DIでログ機能を追加
 
-この結果をログする機能を追加してみましょう。ログにはmonologを使いますが、`new`で作成しないでPSR3のロガーインターフェイスを介してロガーを受け取るように（＝DI）します。
+この結果をログする機能を追加してみましょう。ログには[monolog](https://github.com/Seldaek/monolog)を使いますが、直接作成しないで、作成されたログオブジェクトをPSR3のロガーインターフェイスを介して受け取るようにします。(このように必要なものを自らが取得するのではなく、外部からの代入に期待する仕組みをDIといいます) @todo 外部のDI解説のページへのリンク
 
-ログオブジェクトは以下でインストールできます。ロガーインターフェイスは`vendor/psr/log`にあります。
+ロガーインターフェイスは`vendor/psr/log`にあり、`monolog`は以下の操作でインストールできます。
 
 ```
 $ composer require monolog/monolog "~1.0"
 ```
 
-Ray.Diではインターフェイスと実クラスをバインドする方法をいくつか提供していますが、ここではProviderバインディングを使います。
-詳細は[Ray.DiのマニュアルのREADME](https://github.com/koriym/Ray.Di)を確認してみてください。
+Ray.Diではインターフェイスとその実装をバインディングする方法をいくつか提供していますがここでは`Provider`バインディングを使います。詳細は[Ray.DiのREADME](https://github.com/koriym/Ray.Di)をご覧ください。
 
-まずはProviderを実装します。必要なメソッドは、バインドしたい実クラスのインスタンスを返す`get()`メソッドのみです。
+最初にインスタンスを用意する`Provider`というファクトリーを作成し、インターフェイス実装に必要な`get()`メソッドでインスタンスを返します。
 
 ```php
 <?php
@@ -239,31 +238,30 @@ class MonologLoggerProvider implements ProviderInterface
     {
         $log = new Logger('monolog');
         $log->pushHandler(new StreamHandler(__DIR__ . '/../../../var/log/debug.log', Logger::DEBUG));
+
         return $log;
     }
 }
 ````
 
-次に、「どのインターフェイスにどの実クラスをバインドするか」の定義を書きます。
-バインドの定義はAppModuleのconfigureメソッドに直接書いてしまってよいです。
+次にインターフェイス束縛の定義を`AppModule`の`configure`メソッドで行います。
 
 ```php
 class AppModule extends AbstractModule
 {
-    // 〜略〜
-
+    // ...
     protected function configure()
     {
         $this->install(new StandardPackageModule('Koriym\Work', $this->context, dirname(dirname(__DIR__))));
 
         $this->bind('Psr\Log\LoggerInterface')->toProvider('Koriym\Work\Module\Provider\MonologLoggerProvider');
 
-        // 〜略〜
+        // ...
     }
 }
 ```
 
-最後に、`Add`クラスに`LogerInterface`をインジェクトするためのコンストラクタを実装し、そのロガーを使ったログ出力処理を追加します。
+`Add`クラスのコンストラクタで`monolog`オブジェクトを受け取りプロパティに格納します。ログ出力ではそのロガーを使います。
 
 ```php
 <?php
@@ -297,7 +295,7 @@ class Add extends ResourceObject
 }
 ```
 
-コンストラクタに`@Inject`アノテーションを付けたので、定義されているバインディングに従い、実行時には実クラスのインスタンスが入ってくるというわけです。
+フレームワークはメソッドについた`@Inject`を発見すると"ここには依存が必要だ"という事を理解し、モジュールで束縛したインスタンスが代入します。そのメソッドがコンストラクタの時はコンストラクタインジェクション、その他のセッターメソッドのときはセッターインジェクションと呼ばれます。
 
 実行してみて、`var/log/debug.log` に結果が出力されていることを確認しましょう。
 
