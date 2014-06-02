@@ -89,7 +89,7 @@ result 3,
 }
 ```
 
-計算結果が[BODY]に入りその表現が[VIEW]として表されてます。
+計算結果が`[BODY]`に入りその表現が`[VIEW]`として表されてます。
 
 ### Web APIサービス化してRESTクライアントからアクセス
 
@@ -221,7 +221,7 @@ $ composer require monolog/monolog "~1.0"
 
 Ray.Diではインターフェイスとその実装をバインディングする方法をいくつか提供していますがここでは`Provider`バインディングを使います。詳細は[Ray.DiのREADME](https://github.com/koriym/Ray.Di)をご覧ください。
 
-最初にインスタンスを用意する`Provider`というファクトリーを作成し、インターフェイス実装に必要な`get()`メソッドでインスタンスを返します。
+最初にインスタンスを用意する`Provider`というファクトリーを作成し、インターフェイス実装に必要な`get`メソッドでインスタンスを返します。
 
 ```php
 <?php
@@ -247,7 +247,7 @@ class MonologLoggerProvider implements ProviderInterface
 }
 ````
 
-次にインターフェイス束縛の定義を`AppModule`の`configure`メソッドで行います。
+次にインターフェイス束縛の定義を`AppModule`の`configure`メソッド内で`bind`メソッドを使い行います。
 
 ```php
 class AppModule extends AbstractModule
@@ -336,7 +336,7 @@ class BenchMarker implements MethodInterceptor
 }
 ```
 
-次に、このインターセプターを`Add`クラスの`onGet()`メソッドにバインドします。インターセプターのバインドは、`AppModule`の`bindInterceptor`メソッドで行います。
+次に、このインターセプターを`Add`クラスの`onGet`メソッドにバインドします。インターセプターのバインドは、`AppModule`の`configure`メソッド内で`bindInterceptor`メソッドを使い行います。
 
 「どのメソッドにどのインターセプターをバインドするか」の指定には、matcherを使用します。matcherで指定したメソッドに対し、1つまたは複数のインターセプターをバインドすることが出来ます。
 
@@ -411,7 +411,7 @@ $this->bindInterceptor(
 );
 ```
 
-最後に、`Add::onGet()`メソッドにアノテーションを付けてあげれば完成です。
+最後に、`Add::onGet`メソッドにアノテーションを付けてあげれば完成です。
 
 ```php
 <?php
