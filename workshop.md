@@ -489,7 +489,7 @@ class BenchMarker implements MethodInterceptor
         $result = $invocation->proceed(); // 元のメソッドの実行.
         $time = microtime(true) - $start;
 
-        $this->logger->debug(sprintf('%d sec elapsed', $time));
+        $this->logger->debug(sprintf('%f sec elapsed', $time));
 
         return $result;
     }
