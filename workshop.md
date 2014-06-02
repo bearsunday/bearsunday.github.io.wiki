@@ -237,7 +237,10 @@ class MonologLoggerProvider implements ProviderInterface
     public function get()
     {
         $log = new Logger('monolog');
-        $log->pushHandler(new StreamHandler(__DIR__ . '/../../../var/log/debug.log', Logger::DEBUG));
+        $log->pushHandler(
+            new StreamHandler(__DIR__ . '/../../../var/log/debug.log',
+            Logger::DEBUG)
+        );
 
         return $log;
     }
@@ -254,7 +257,8 @@ class AppModule extends AbstractModule
     {
         $this->install(new StandardPackageModule('Koriym\Work', $this->context, dirname(dirname(__DIR__))));
 
-        $this->bind('Psr\Log\LoggerInterface')->toProvider('Koriym\Work\Module\Provider\MonologLoggerProvider');
+        $this->bind('Psr\Log\LoggerInterface')
+            ->toProvider('Koriym\Work\Module\Provider\MonologLoggerProvider');
 
         // ...
     }
@@ -288,7 +292,8 @@ class Add extends ResourceObject
     {
         $this['result'] = $a + $b;
 
-        $this->logger->debug(sprintf('%d + %d = %d', $a, $b, $this['result']));
+        $this->logger
+            ->debug(sprintf('%d + %d = %d', $a, $b, $this['result']));
 
         return $this;
     }
@@ -356,9 +361,14 @@ class AppModule extends AbstractModule
     {
         $this->install(new StandardPackageModule('Koriym\Work', $this->context, dirname(dirname(__DIR__))));
 
-        $this->bind('Psr\Log\LoggerInterface')->toProvider('Koriym\Work\Module\Provider\MonologLoggerProvider');
+        $this->bind('Psr\Log\LoggerInterface')
+            ->toProvider('Koriym\Work\Module\Provider\MonologLoggerProvider');
 
-        $this->bindInterceptor($this->matcher->startsWith('Koriym\Work\Resource\App\Add'), $this->matcher->any(), [new BenchMarker()]);
+        $this->bindInterceptor(
+            $this->matcher->startsWith('Koriym\Work\Resource\App\Add'),
+            $this->matcher->any(),
+            [new BenchMarker()]
+        );
 
         // 〜略〜
     }
@@ -394,7 +404,11 @@ class BenchMark implements Annotation
 次に、バインドの定義を変更します。先ほどは`startsWith`でマッチングしましたが、今度は`annotatedWith`を使います。
 
 ```php
-$this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'), [new BenchMarker()]);
+$this->bindInterceptor(
+    $this->matcher->any(),
+    $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'),
+    [new BenchMarker()]
+);
 ```
 
 最後に、`Add::onGet()`メソッドにアノテーションを付けてあげれば完成です。
@@ -485,14 +499,22 @@ class BenchMarker implements MethodInterceptor
 今のままだと、インターセプターとしてバインドされる`BenchMarker`のインスタンスは、`bindInterceptor`の引数内で`new`して作ってしまっているため、DIでロガーをインジェクトすることが出来ません。
 
 ```php
-$this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'), [new BenchMarker()]);
+$this->bindInterceptor(
+    $this->matcher->any(),
+    $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'),
+    [new BenchMarker()]
+);
 ```
 
 なので、この部分を`new`ではなくDIコンテナからインスタンスをもらってくるように書き換える必要があります。
 `AppModule`の`requestInjection`メソッドがその機能を提供しています。
 
 ```php
-$this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'), [$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')]);
+$this->bindInterceptor(
+    $this->matcher->any(),
+    $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'),
+    [$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')]
+);
 ```
 
 これで、インターセプターにロガーがインジェクトされるようになりました。
