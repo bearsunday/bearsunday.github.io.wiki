@@ -86,13 +86,16 @@ result 3,
 ```
 
 計算結果が[BODY]に入りその表現が[VIEW]として表されてます。
+
 これをWeb APIサービスにしてみましょう。
 
 ```
 $ php -S 0.0.0.0:8081 bootstrap/contexts/api.php 
 ```
 
-RESTクライアントで確かめます。
+RESTクライアントで確かめてみましょう。
+
+> 例えば Chrome アプリの [Advanced REST client](https://chrome.google.com/webstore/detail/advanced-rest-client/hgmloofddffdnphfgcellkdfbfbjeloo/) など
 
 ## Webサイトの確認
 
