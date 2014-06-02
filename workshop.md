@@ -370,8 +370,74 @@ class AppModule extends AbstractModule
 これで、`Add`クラスのすべてのメソッドに対して`BenchMarker`がバインドされました。
 実行してみて、画面に`var_dump`の結果が表示されることを確認しましょう。
 
-### 応用1
-`@Benchmark`とアノテーションをつけたメソッドにインターセプターをバインドするように変更しましょう。
+### アノテーションによるインターセプターのバインド
+
+インターセプターによるAOPが実装できましたが、別のメソッドでも実行時間の計測をしたくなった時に、今の実装ではバインドの定義を都度追加する必要があります。
+
+そこで、`@BenchMark`とアノテーションをつけたメソッドにインターセプターをバインドするように変更しましょう。
+
+まずはアノテーションクラスを実装します。このアノテーション自体は何も処理をしないので、中身は空でよいです。
+
+```php
+<?php
+
+namespace Koriym\Work\Annotation;
+
+use Ray\Aop\Annotation;
+
+/**
+ * @Annotation
+ */
+class BenchMark implements Annotation
+{
+}
+```
+
+次に、バインドの定義を変更します。先ほどは`startsWith`でマッチングしましたが、今度は`annotatedWith`を使います。
+
+```php
+$this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'), [new BenchMarker()]);
+```
+
+最後に、`Add::onGet()`メソッドにアノテーションを付けてあげれば完成です。
+
+```php
+<?php
+
+namespace Koriym\Work\Resource\App;
+
+use BEAR\Resource\ResourceObject;
+use Psr\Log\LoggerInterface;
+use Ray\Di\Di\Inject;
+use Koriym\Work\Annotation\BenchMark;
+
+class Add extends ResourceObject
+{
+    private $logger;
+
+    /**
+     * @inject
+     */
+    public function __construct(LoggerInterface $logger)
+    {
+        $this->logger = $logger;
+    }
+
+    /**
+     * @BenchMark
+     */
+    public function onGet($a, $b)
+    {
+        $this['result'] = $a + $b;
+
+        $this->logger->debug(sprintf('%d + %d = %d', $a, $b, $this['result']));
+
+        return $this;
+    }
+}
+```
+
+実行してみて、先ほどと同じように結果が出力されることを確認しましょう。
 
 ### 応用2
 また実行時間は画面に出力するのではなくてインターセプターにインジェクトしたログで行うように変更してみましょう。
