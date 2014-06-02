@@ -204,15 +204,17 @@ in .../bear-workshop/Koriym.Work/vendor/bear/package/src-dev/Dev/Dev.php on line
 
 この結果をログします。ログにはmonologを使いますが`new`で作成しないでPSR3のログインターフェイスを介してログを受け取ります。
 
-ヒント1
+**ヒント1**
+
 ログオブジェクトは以下で取得できます。ロガーインターフェイスは`vendor/psr/log`にあります。
 
 ```
 $ composer require monolog/monolog "~1.0"
 ```
 
-ヒント2
-Ray.DiのマニュアルのREADMEをみて、インターフェイスと実クラスをバインドします。バインドはAppModuleに直接かいてもいいでしょう。バインドにはProviderバインディングを使います。
+**ヒント2**
+
+[Ray.DiのマニュアルのREADME](https://github.com/koriym/Ray.Di)をみて、インターフェイスと実クラスをバインドします。バインドはAppModuleに直接かいてもいいでしょう。バインドにはProviderバインディングを使います。
 
 ## AOPチャレンジ
 
@@ -245,6 +247,8 @@ class BenchMarker implements MethodInterceptor
 }
 ```
 
-応用
+### 応用1
+`@Benchmark`とアノテーションをつけたメソッドにインターセプターをバインドするように変更しましょう。
 
-`@Benchmark`とアノテーションをつけたメソッドにインターセプターをバインドするように変更しましょう。また実行時間は画面に出力するのではなくてインターセプターにインジェクトしたログで行うように変更してみましょう。
+### 応用2
+また実行時間は画面に出力するのではなくてインターセプターにインジェクトしたログで行うように変更してみましょう。
