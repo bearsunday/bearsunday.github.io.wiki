@@ -211,7 +211,7 @@ in .../bear-workshop/Koriym.Work/vendor/bear/package/src-dev/Dev/Dev.php on line
 
 ## DIでログ機能を追加
 
-この結果をログする機能を追加してみましょう。ログには[monolog](https://github.com/Seldaek/monolog)を使いますが、直接作成しないで、作成されたログオブジェクトをPSR3のロガーインターフェイスを介して受け取るようにします。(このように必要なものを自らが取得するのではなく、外部からの代入に期待する仕組みをDIといいます) @todo 外部のDI解説のページへのリンク
+この結果をログする機能を追加してみましょう。ログには [monolog](https://github.com/Seldaek/monolog) を使いますが、直接作成しないで、作成されたログオブジェクトをPSR-3のロガーインターフェイスを介して受け取るようにします。このように必要なものを自らが取得するのではなく、外部からの代入に期待する仕組みを [DI](http://ja.wikipedia.org/wiki/%E4%BE%9D%E5%AD%98%E6%80%A7%E3%81%AE%E6%B3%A8%E5%85%A5) といいます。
 
 ロガーインターフェイスは`vendor/psr/log`にあり、`monolog`は以下の操作でインストールできます。
 
@@ -219,7 +219,7 @@ in .../bear-workshop/Koriym.Work/vendor/bear/package/src-dev/Dev/Dev.php on line
 $ composer require monolog/monolog "~1.0"
 ```
 
-Ray.Diではインターフェイスとその実装をバインディングする方法をいくつか提供していますがここでは`Provider`バインディングを使います。詳細は[Ray.DiのREADME](https://github.com/koriym/Ray.Di)をご覧ください。
+Ray.Diではインターフェイスとその実装をバインディングする方法をいくつか提供していますがここでは`Provider`バインディングを使います。詳細は [BEAR.Sundayのマニュアル](http://bearsunday.github.io/manual/ja/di.html) や [Ray.DiのREADME](https://github.com/koriym/Ray.Di) をご覧ください。
 
 最初にインスタンスを用意する`Provider`というファクトリーを作成し、インターフェイス実装に必要な`get`メソッドでインスタンスを返します。
 
@@ -300,7 +300,7 @@ class Add extends ResourceObject
 }
 ```
 
-フレームワークはメソッドについた`@Inject`を発見すると"ここには依存が必要だ"という事を理解し、モジュールで束縛したインスタンスを代入します。そのメソッドがコンストラクタの時はコンストラクタインジェクション、その他のセッターメソッドのときはセッターインジェクションと呼ばれます。
+フレームワークはメソッドについた`@Inject`を発見すると "ここには依存が必要だ" という事を理解し、モジュールで束縛したインスタンスを代入します。そのメソッドがコンストラクタの時はコンストラクタインジェクション、その他のセッターメソッドのときはセッターインジェクションと呼ばれます。
 
 実行してみて、`var/log/debug.log` に結果が出力されていることを確認しましょう。
 
