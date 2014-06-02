@@ -209,21 +209,95 @@ in .../bear-workshop/Koriym.Work/vendor/bear/package/src-dev/Dev/Dev.php on line
 ```
 ---
 
-## DIチャレンジ
+## DIを使ってログ機能を追加してみる
 
-この結果をログします。ログにはmonologを使いますが`new`で作成しないでPSR3のログインターフェイスを介してログを受け取ります。
+この結果をログする機能を追加してみましょう。ログにはmonologを使いますが、`new`で作成しないでPSR3のロガーインターフェイスを介してロガーを受け取るように（＝DI）します。
 
-**ヒント1**
-
-ログオブジェクトは以下で取得できます。ロガーインターフェイスは`vendor/psr/log`にあります。
+ログオブジェクトは以下でインストールできます。ロガーインターフェイスは`vendor/psr/log`にあります。
 
 ```
 $ composer require monolog/monolog "~1.0"
 ```
 
-**ヒント2**
+Ray.Diではインターフェイスと実クラスをバインドする方法をいくつか提供していますが、ここではProviderバインディングを使います。
+詳細は[Ray.DiのマニュアルのREADME](https://github.com/koriym/Ray.Di)を確認してみてください。
 
-[Ray.DiのマニュアルのREADME](https://github.com/koriym/Ray.Di)をみて、インターフェイスと実クラスをバインドします。バインドはAppModuleに直接かいてもいいでしょう。バインドにはProviderバインディングを使います。
+まずはProviderを実装します。必要なメソッドは、バインドしたい実クラスのインスタンスを返す`get()`メソッドのみです。
+
+```
+<?php
+
+namespace Koriym\Work\Module\Provider;
+
+use Monolog\Handler\StreamHandler;
+use Monolog\Logger;
+use Ray\Di\ProviderInterface;
+
+class MonologLoggerProvider implements ProviderInterface
+{
+    public function get()
+    {
+        $log = new Logger('monolog');
+        $log->pushHandler(new StreamHandler(__DIR__ . '/../../../var/log/debug.log', Logger::DEBUG));
+        return $log;
+    }
+}
+````
+
+次に、「どのインターフェイスにどの実クラスをバインドするか」の定義を書きます。
+バインドの定義はAppModuleのconfigureメソッドに直接書いてしまってよいです。
+
+```
+class AppModule extends AbstractModule
+{
+    〜略〜
+
+    protected function configure()
+    {
+        $this->install(new StandardPackageModule('Koriym\Work', $this->context, dirname(dirname(__DIR__))));
+
+        $this->bind('Psr\Log\LoggerInterface')->toProvider('Koriym\Work\Module\Provider\MonologLoggerProvider');
+
+        〜略〜
+    }
+}
+```
+
+最後に、`Add`クラスに`LogerInterface`をインジェクトするためのコンストラクタを実装し、そのロガーを使ったログ出力処理を追加します。
+
+```
+<?php
+
+namespace Koriym\Work\Resource\App;
+
+use BEAR\Resource\ResourceObject;
+use Psr\Log\LoggerInterface;
+use Ray\Di\Di\Inject;
+
+class Add extends ResourceObject
+{
+    private $logger;
+
+    /**
+     * @Inject
+     */
+    public function __construct(LoggerInterface $logger)
+    {
+        $this->logger = $logger;
+    }
+
+    public function onGet($a, $b)
+    {
+        $this['result'] = $a + $b;
+
+        $this->logger->debug(sprintf('%d + %d = %d', $a, $b, $this['result']));
+
+        return $this;
+    }
+}
+```
+
+コンストラクタに`@Inject`アノテーションを付けたので、定義されているバインディングに従い、実行時には実クラスのインスタンスが入ってくるというわけです。
 
 ## AOPチャレンジ
 
