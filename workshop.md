@@ -439,5 +439,64 @@ class Add extends ResourceObject
 
 実行してみて、先ほどと同じように結果が出力されることを確認しましょう。
 
-### 応用2
-また実行時間は画面に出力するのではなくてインターセプターにインジェクトしたログで行うように変更してみましょう。
+### 実行時間の出力先を、画面表示ではなくログ出力に変更してみる（インターセプターへのDI）
+
+今の実装では、インターセプターで計測した実行時間は`var_dump`で画面に出力されてしまいますが、これをログに出力するように変更してみましょう。
+
+もちろん、ロガーはDIによってインジェクトします。
+
+まずは、`BenchMarker`を、ロガーをインジェクトできるように拡張しましょう。
+
+```php
+<?php
+
+namespace Koriym\Work\Interceptor;
+
+use Psr\Log\LoggerInterface;
+use Ray\Aop\MethodInterceptor;
+use Ray\Aop\MethodInvocation;
+use Ray\Di\Di\Inject;
+
+class BenchMarker implements MethodInterceptor
+{
+    private $logger;
+
+    /**
+     * @Inject
+     */
+    public function __construct(LoggerInterface $logger)
+    {
+        $this->logger = $logger;
+    }
+
+    public function invoke(MethodInvocation $invocation)
+    {
+        $start = microtime(true);
+        $result = $invocation->proceed(); // 元のメソッドの実行.
+        $time = microtime(true) - $start;
+
+        $this->logger->debug(sprintf('%d sec elapsed', $time));
+
+        return $result;
+    }
+}
+```
+
+`Psr\Log\LoggerInterface`に対するmonologのバインドは既に定義してあるので、これで完成・・・ではありません。
+
+今のままだと、インターセプターとしてバインドされる`BenchMarker`のインスタンスは、`bindInterceptor`の引数内で`new`して作ってしまっているため、DIでロガーをインジェクトすることが出来ません。
+
+```php
+$this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'), [new BenchMarker()]);
+```
+
+なので、この部分を`new`ではなくDIコンテナからインスタンスをもらってくるように書き換える必要があります。
+`AppModule`の`requestInjection`メソッドがその機能を提供しています。
+
+```php
+$this->bindInterceptor($this->matcher->any(), $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'), [$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')]);
+```
+
+これで、インターセプターにロガーがインジェクトされるようになりました。
+
+実行してみて、`var/log/debug.log`に実行時間のログが出力されることを確認しましょう。
