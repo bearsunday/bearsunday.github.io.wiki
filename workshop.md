@@ -308,6 +308,8 @@ class Add extends ResourceObject
 
 指定したメソッドの実行時間を計るインターセプターを作って、測定した結果を画面に出力してみましょう。
 
+Ray.Aopパッケージがメソッドインターセプションの機能を提供します。詳細は [BEAR.Sundayのマニュアル](http://bearsunday.github.io/manual/ja/aop.html) や [Ray.AopのREADME](https://github.com/koriym/Ray.AOP) をご覧ください。
+
 インターセプターを実装し、それを対象のメソッドにバインドするだけで実装できます。
 
 まずはインターセプターを実装しましょう。
