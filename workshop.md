@@ -224,7 +224,7 @@ Ray.Diではインターフェイスと実クラスをバインドする方法�
 
 まずはProviderを実装します。必要なメソッドは、バインドしたい実クラスのインスタンスを返す`get()`メソッドのみです。
 
-```
+```php
 <?php
 
 namespace Koriym\Work\Module\Provider;
@@ -247,10 +247,10 @@ class MonologLoggerProvider implements ProviderInterface
 次に、「どのインターフェイスにどの実クラスをバインドするか」の定義を書きます。
 バインドの定義はAppModuleのconfigureメソッドに直接書いてしまってよいです。
 
-```
+```php
 class AppModule extends AbstractModule
 {
-    〜略〜
+    // 〜略〜
 
     protected function configure()
     {
@@ -258,14 +258,14 @@ class AppModule extends AbstractModule
 
         $this->bind('Psr\Log\LoggerInterface')->toProvider('Koriym\Work\Module\Provider\MonologLoggerProvider');
 
-        〜略〜
+        // 〜略〜
     }
 }
 ```
 
 最後に、`Add`クラスに`LogerInterface`をインジェクトするためのコンストラクタを実装し、そのロガーを使ったログ出力処理を追加します。
 
-```
+```php
 <?php
 
 namespace Koriym\Work\Resource\App;
@@ -298,6 +298,8 @@ class Add extends ResourceObject
 ```
 
 コンストラクタに`@Inject`アノテーションを付けたので、定義されているバインディングに従い、実行時には実クラスのインスタンスが入ってくるというわけです。
+
+実行してみて、`var/log/debug.log` に結果が出力されていることを確認しましょう。
 
 ## AOPで実行時間を計測する処理を差し込んでみる
 
