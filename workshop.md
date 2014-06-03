@@ -135,7 +135,7 @@ greeting Hello BEAR.Sunday,
 </html>
 ```
 
-同じスクリプトでWebサーバーを立てる事もできます。
+Webで確認するためには同じスクリプトで[ビルトインウェブサーバー](http://www.php.net/manual/ja/features.commandline.webserver.php#features.commandline.webserver)を起動します。
 
 ```
 $ php -S 0.0.0.0:8082 -t var/www/ bootstrap/contexts/dev.php
