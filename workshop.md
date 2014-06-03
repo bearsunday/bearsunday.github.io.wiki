@@ -338,7 +338,6 @@ class BenchMarker implements MethodInterceptor
         var_dump($time);
 
         return $result;
-
     }
 }
 ```
