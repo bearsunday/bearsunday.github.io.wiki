@@ -311,15 +311,13 @@ class Add extends ResourceObject
 
 実行してみて、`var/log/debug.log` に結果が出力されていることを確認しましょう。
 
-## AOPで実行時間を計測する処理を差し込んでみる
+## AOPで実行時間を計測
 
-指定したメソッドの実行時間を計るインターセプターを作って、測定した結果を画面に出力してみましょう。
+メソッドの実行時間を出力するインターセプターを作成しましょう。
 
-Ray.Aopパッケージがメソッドインターセプションの機能を提供します。詳細は [BEAR.Sundayのマニュアル](http://bearsunday.github.io/manual/ja/aop.html) や [Ray.AopのREADME](https://github.com/koriym/Ray.AOP) をご覧ください。
+インターセプターは指定されたメソッドを横取り（**intercept**)します。インターセプターから**元の指定されたメソッド**を呼びだす時に前後に処理を記述することができます。
 
-インターセプターを実装し、それを対象のメソッドにバインドするだけで実装できます。
-
-まずはインターセプターを実装しましょう。
+メソッドの実行時間を計測するインターセプターはこのようになります。
 
 ```php
 <?php
@@ -344,12 +342,11 @@ class BenchMarker implements MethodInterceptor
     }
 }
 ```
+[MethodInvocation](http://www.bear-project.net/Ray.Aop/build/apigen/class-Ray.Aop.MethodInvocation.html)インターフェイスの`$invocation`に"メソッド実行オブジェクト"が渡され`$invocation->proceed()`とすると対象のメソッドを実行します。
 
-次に、このインターセプターを`Add`クラスの`onGet`メソッドにバインドします。インターセプターのバインドは、`AppModule`の`configure`メソッド内で`bindInterceptor`メソッドを使い行います。
+例えばこのインターセプターを先ほど作成した`Add`クラスの`onGet`メソッドにバインドすると`$invocation->proceed()`の結果の$resultにはで足し算の結果が返って来ます。`AppModule`の`configure`メソッド内で`bindInterceptor`メソッドを使ってバインドします。
 
-「どのメソッドにどのインターセプターをバインドするか」の指定には、matcherを使用します。matcherで指定したメソッドに対し、1つまたは複数のインターセプターをバインドすることが出来ます。
-
-matcherはいくつかのマッチング機能を提供していますが、まずは、クラス名やメソッド名の前方一致文字列でマッチングする`startsWith`を使用してみましょう。
+対象メソッドの指定には**matcher**を使います。matcherで指定した条件でメソッドが検索されマッチしたメソッドに、1つまたは複数のインターセプターがバインドされます。まずはクラスやメソッドを名前で検索する`startsWith()`を使用してみましょう。前方一致文字列でマッチします。
 
 ```php
 <?php
@@ -364,28 +361,20 @@ use Ray\Di\Di\Named;
 
 class AppModule extends AbstractModule
 {
-    // 〜略〜
-
+    // ...
     protected function configure()
     {
-        $this->install(new StandardPackageModule('Koriym\Work', $this->context, dirname(dirname(__DIR__))));
-
-        $this->bind('Psr\Log\LoggerInterface')
-            ->toProvider('Koriym\Work\Module\Provider\MonologLoggerProvider');
-
+        // 以下を`configure`内に追加
         $this->bindInterceptor(
-            $this->matcher->startsWith('Koriym\Work\Resource\App\Add'),
-            $this->matcher->any(),
-            [new BenchMarker()]
+            $this->matcher->startsWith('Koriym\Work\Resource\App\Add'), // クラスの指定
+            $this->matcher->any(), // メソッドの指定
+            [new BenchMarker()] //　インターセプター
         );
-
-        // 〜略〜
     }
 }
 ```
 
-これで、`Add`クラスのすべてのメソッドに対して`BenchMarker`がバインドされました。
-実行してみて、画面に`var_dump`の結果が表示されることを確認しましょう。
+これで、`Add`クラスのすべてのメソッドに対して`BenchMarker`がバインドされました。実行して画面に実行時間を表示させましょう。
 
 ### アノテーションによるインターセプターのバインド
 
@@ -459,6 +448,8 @@ class Add extends ResourceObject
 ```
 
 実行してみて、先ほどと同じように結果が出力されることを確認しましょう。
+
+> AOP機能の詳細は [BEAR.Sundayのマニュアル](http://bearsunday.github.io/manual/ja/aop.html) や [Ray.AopのREADME](https://github.com/koriym/Ray.AOP) をご覧ください。
 
 ### 実行時間の出力先を、画面表示ではなくログ出力に変更してみる（インターセプターへのDI）
 
