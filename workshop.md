@@ -249,6 +249,24 @@ class AppModule extends AbstractModule
     }
 }
 ```
+この定義はキャッシュされます。webサーバーで確認する時には変更が反映されるようにキャッシュをクリアします。
+
+```
+$ php bin/clear.php
+```
+
+アプリケーションスクリプトの中で毎回クリアするためにはコメントアウトを外します。
+
+**bootstrap/contexts/dev.php**
+
+```php
+//
+// The cache is cleared on each request via the following script. We understand that you may want to debug
+// your application with caching turned on. When doing so just comment out the following.
+//
+require $appDir . '/bin/clear.php';
+```
+
 
 `Add`クラスのコンストラクタで`monolog`オブジェクトを受け取りプロパティに格納します。ログ出力ではそのロガーを使います。
 
