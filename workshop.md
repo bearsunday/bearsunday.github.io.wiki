@@ -99,7 +99,7 @@ result 3,
 $ php -S 0.0.0.0:8081 bootstrap/contexts/api.php
 ```
 
-RESTクライアント（Chromeアプリの [Advanced REST client](https://chrome.google.com/webstore/detail/advanced-rest-client/hgmloofddffdnphfgcellkdfbfbjeloo/) など）で http://0.0.0.0:8081/add?a=1&b=2にGETリクエストを送り確かめてみましょう。
+RESTクライアント（Chromeアプリの [Advanced REST client](https://chrome.google.com/webstore/detail/advanced-rest-client/hgmloofddffdnphfgcellkdfbfbjeloo/) など）で http://0.0.0.0:8081/add?a=1&b=2 にGETリクエストを送り確かめてみましょう。
 
 ## Webサイトの確認
 
