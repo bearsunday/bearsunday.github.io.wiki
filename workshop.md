@@ -2,7 +2,7 @@
 
 ```
 $ mkdir ~/bear-workshop
-$ cd bear-workshop/
+$ cd ~/bear-workshop/
 $ composer create-project bear/skeleton Koriym.Work
 Installing bear/skeleton (0.10.2)
   - Installing bear/skeleton (0.10.2)
