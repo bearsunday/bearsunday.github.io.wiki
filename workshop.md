@@ -344,10 +344,11 @@ class BenchMarker implements MethodInterceptor
 ```
 [MethodInvocation](http://www.bear-project.net/Ray.Aop/build/apigen/class-Ray.Aop.MethodInvocation.html)インターフェイスの`$invocation`に"メソッド実行オブジェクト"が渡され`$invocation->proceed()`とすると対象のメソッドを実行します。
 
-例えばこのインターセプターを先ほど作成した`Add`クラスの`onGet`メソッドにバインドすると`$invocation->proceed()`の結果の$resultにはで足し算の結果が返って来ます。`AppModule`の`configure`メソッド内で`bindInterceptor`メソッドを使ってバインドします。
+例えばこのインターセプターを`Add`クラスの`onGet`メソッドにバインドすると`$invocation->proceed()`で足し算の結果が返ります。
 
 対象メソッドの指定には**matcher**を使います。matcherで指定した条件でメソッドが検索されマッチしたメソッドに、1つまたは複数のインターセプターがバインドされます。まずはクラスやメソッドを名前で検索する`startsWith()`を使用してみましょう。前方一致文字列でマッチします。
 
+**src/Module/AppModule.php**
 ```php
 <?php
 
@@ -364,7 +365,9 @@ class AppModule extends AbstractModule
     // ...
     protected function configure()
     {
-        // 以下を`configure`内に追加
+        // ...
+
+        // マッチするメソッドにインターセプターをバインド
         $this->bindInterceptor(
             $this->matcher->startsWith('Koriym\Work\Resource\App\Add'), // クラスの指定
             $this->matcher->any(), // メソッドの指定
