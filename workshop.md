@@ -4,8 +4,8 @@
 $ mkdir ~/bear-workshop
 $ cd bear-workshop/
 $ composer create-project bear/skeleton Koriym.Work
-Installing bear/skeleton (0.10.0)
-  - Installing bear/skeleton (0.10.0)
+Installing bear/skeleton (0.10.2)
+  - Installing bear/skeleton (0.10.2)
     Loading from cache
 ```
 
@@ -96,12 +96,10 @@ result 3,
 これをWeb APIサービスにしてみましょう。
 
 ```
-$ php -S 0.0.0.0:8081 bootstrap/contexts/api.php 
+$ php -S 0.0.0.0:8081 bootstrap/contexts/api.php
 ```
 
-RESTクライアントで確かめてみましょう。
-
-> 例えば Chrome アプリの [Advanced REST client](https://chrome.google.com/webstore/detail/advanced-rest-client/hgmloofddffdnphfgcellkdfbfbjeloo/) など
+RESTクライアント、例えば Chrome アプリの [Advanced REST client](https://chrome.google.com/webstore/detail/advanced-rest-client/hgmloofddffdnphfgcellkdfbfbjeloo/) などで確かめてみましょう。
 
 ## Webサイトの確認
 
@@ -143,7 +141,7 @@ greeting Hello BEAR.Sunday,
 $ php -S 0.0.0.0:8082 -t var/www/ bootstrap/contexts/dev.php
 ```
 
-Webブラウザで0.0.0.0:8082にアクセスします。
+Webブラウザで http://0.0.0.0:8082/ にアクセスします。
 
 ## ページリソースファイルの作成
 
@@ -194,20 +192,7 @@ class Calc extends ResourceObject
 
 アクセスしてみましょう。
 
-`http://0.0.0.0:8082/calc?a=1&b=2`
-
----
-二度リクエストすると、以下のエラーが出ます。キャッシュをクリアするとok。
-
-> ErrorException
-E_RECOVERABLE_ERROR: Argument 1 passed to BEAR\Package\Dev\Dev::setApp() must be an instance of BEAR\Sunday\Extension\Application\AppInterface, instance of Koriym\Work\Resource\Page\Calc given, called in .../bear-workshop/Koriym.Work/bootstrap/contexts/dev.php on line 48 and defined
-in .../bear-workshop/Koriym.Work/vendor/bear/package/src-dev/Dev/Dev.php on line 81
-
-問題 ray/diの依存の問題でした。`composer.json`のrequireに以下を追記し`composer update`すると解決します。
-```
-"ray/di": "dev-master"
-```
----
+http://0.0.0.0:8082/calc?a=1&b=2
 
 ## DIでログ機能を追加
 
