@@ -194,11 +194,15 @@ class Calc extends ResourceObject
 
 http://0.0.0.0:8082/calc?a=1&b=2
 
-## DIでログ機能を追加
+## DIでログを提供
 
-この結果をログする機能を追加してみましょう。ログには [monolog](https://github.com/Seldaek/monolog) を使いますが、直接作成しないで、作成されたログオブジェクトをPSR-3のロガーインターフェイスを介して受け取るようにします。このように必要なものを自らが取得するのではなく、外部からの代入に期待する仕組みを [DI](http://ja.wikipedia.org/wiki/%E4%BE%9D%E5%AD%98%E6%80%A7%E3%81%AE%E6%B3%A8%E5%85%A5) といいます。
+この結果をログする機能を追加してみましょう。ログには [monolog](https://github.com/Seldaek/monolog) を使いますが利用するときに直接作成しないで、作成されたログオブジェクトを受け取るようにします。
 
-ロガーインターフェイスは`vendor/psr/log`にあり、`monolog`は以下の操作でインストールできます。
+このように必要なものを自らが取得するのではなく、外部からの代入に期待する仕組みを [DI](http://ja.wikipedia.org/wiki/%E4%BE%9D%E5%AD%98%E6%80%A7%E3%81%AE%E6%B3%A8%E5%85%A5) といいます。
+
+ロガーインターフェイスは`vendor/psr/log`の[PSR3](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-3-logger-interface.md)のロガーインターフェイスを使用します。
+
+`monolog`は`composer`で取得します。
 
 ```
 $ composer require monolog/monolog "~1.0"
@@ -249,7 +253,7 @@ class AppModule extends AbstractModule
     }
 }
 ```
-この定義はキャッシュされます。webサーバーで確認する時には変更が反映されるようにキャッシュをクリアします。
+この定義はキャッシュされる事に注意してください。webサーバーで確認する時には変更が反映されるようにキャッシュをクリアします。
 
 ```
 $ php bin/clear.php
