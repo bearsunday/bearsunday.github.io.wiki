@@ -507,3 +507,156 @@ class BenchMarker implements MethodInterceptor
 今までは`$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')`は`new`と同じ動作でしたがここでは依存解決してインスタンスを生成しました。
 
 実行して`var/log/debug.log`に実行時間のログが出力されることを確認しましょう。
+
+## リソース表現
+
+Addリソースは**値**を提供するだけでしたが**表現**も提供するアプリケーションリソースを作成してみましょう。
+
+**src/Resource/App/User.php**
+```php
+<?php
+
+namespace Koriym\Work\Resource\App;
+
+use BEAR\Resource\ResourceObject;
+use BEAR\Sunday\Annotation\Cache;
+
+class User extends ResourceObject
+{
+    private $data = [
+        0 => ['name' => 'BEAR',   'age' => 10],
+        1 => ['name' => 'Sunday', 'age' => 3]
+    ];
+
+    /**
+     * @Cache(10)
+     */
+    public function onGet($id = 0)
+    {
+        $this['user'] =  $this->data[$id];
+
+        return $this;
+    }
+}
+```
+次にリソースを表現にするためのテンプレートを作成します。
+
+**src/Resource/App/User.twig**
+```php
+<div>
+    <h2>User</h2>
+    Name: {{ name }}<br>
+    Age: {{ age }}<br>
+</div>
+
+```
+ユーザーリソースの値はテンプレートと合成されページにセットされます。**@Cache**とアノテートしているので指定した10秒間テンプレートの合成も含めてキャッシュされます。
+
+## リソースの埋め込み
+
+次に`@Embed`アノテーションを使ってユーザーリソースを埋め込んで（セットして）みましょう。
+
+**src/Resource/Page/User.php**
+```php
+namespace Koriym\Work\Resource\Page;
+
+use BEAR\Resource\ResourceObject;
+use BEAR\Resource\Annotation\Embed;
+
+class User extends ResourceObject
+{
+    /**
+     * @Embed(rel="user", src="app://self/user{?id}")
+     */
+    public function onGet($id)
+    {
+        return $this;
+    }
+}
+```
+
+`rel`で指定された名前で`src`で指定したリソースが埋め込まれます。URIには`onGet`で渡された`$id`をそのままappリソースに渡しています。
+
+> URIに動的要素を加える時は[RFC-6570][http://tools.ietf.org/html/rfc6570] [URI Template](https://github.com/ioseb/uri-template)を用います。
+
+この`@Embed`アノテーションによるリソースのセットは以下のコードと同じ事を行っています。
+
+```php
+    public function onGet($id)
+    {
+        $this['user'] = $this->resource
+            ->get
+            ->uri('app://self/user')
+            ->withQuery(['id' => $id])
+            ->request();
+
+        return $this;
+    }
+```
+
+HTMLの`<img>`や`<script>`、それに`<iframe>`タグをイメージしてみてください。`src`で指定される他のリソースを自身のリソースに埋め込んでいます。`@Embed`タグも同じように埋め込んでいます。
+
+**src/Resource/Page/User.twig**
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <title>Wlecome to {{user.name}} page</title>
+    <link href="//netdna.bootstrapcdn.com/bootswatch/3.0.0/united/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <div>{{user}}</div>
+</div>
+</body>
+</html>
+```
+ページのテンプレートでは`{{user}}`でユーザーリソースのプレースフォルダを指定します。プレースフォルダにはアプリケーションリソースがテンプレートと合成されたマイクロコンテンツ（部分的なHTML)が展開されます。
+
+`<title>`タグでは`{{user.name}}`としてユーザーリソースのnameという要素を利用しています。このようにリソースは他のリソースに埋め込まれ文字列として評価される(`{user}`)と表現（マイクロコンテンツ）になり、配列として評価されると（`{{user.name}}`）とその値が取り出されます。
+
+## マイクロコンテンツ
+
+作成したリソースは他のシステムから容易に利用することができます。
+
+**my_system.php**
+```php
+<?php
+$app = require __DIR__ . '/bootstrap/instance.php';
+$user = $app->resource->get->uri('app://self/user')->withQuery(['id' => 0])->eager->request();
+?>
+
+<!DOCTYPE html>
+<head>
+    <title>"<?php echo $user['name']; ?>" in my system</title>
+</head>
+<body>
+<?php echo $user; ?>
+</body>
+</html>
+```
+`instance.php`はアプリケーションインスタンスで`require`で取得します。初期化は必要ありません。次にリソースクライアントを使って`app://self/user`リソースを取得しています。
+
+Symfony等他のフレームワークやWordPress等他のCMSからBEAR.Sundayで作成したリソースを利用することができます。
+
+コンソールで試してみましょう
+
+```
+$ php my_system.php 
+```
+
+```
+<!DOCTYPE html>
+<head>
+    <title>"BEAR" in my system</title>
+</head>
+<body>
+<div class="app-user">
+    <h2>User</h2>
+    Name: BEAR<br>
+    Age: 10<br>
+</div>
+</body>
+</html>
+```
