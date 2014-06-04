@@ -177,7 +177,7 @@ class Calc extends ResourceObject
 ```
 
 **src/Resource/Page/Calc.twig**
-```
+```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -212,6 +212,7 @@ Ray.Diではインターフェイスとその実装をバインディングす�
 
 最初にインスタンスを用意する`Provider`というファクトリーを作成し、インターフェイス実装に必要な`get`メソッドでインスタンスを返します。
 
+**src/Module/Provider/MonologLoggerProvider.php**
 ```php
 <?php
 
@@ -238,6 +239,7 @@ class MonologLoggerProvider implements ProviderInterface
 
 次にインターフェイス束縛の定義を`AppModule`の`configure`メソッド内で`bind`メソッドを使い行います。
 
+**src/Module/AppModule.php**
 ```php
 class AppModule extends AbstractModule
 {
@@ -253,6 +255,7 @@ class AppModule extends AbstractModule
     }
 }
 ```
+
 この定義はキャッシュされる事に注意してください。webサーバーで確認する時には変更が反映されるようにキャッシュをクリアします。
 
 ```
@@ -262,7 +265,6 @@ $ php bin/clear.php
 アプリケーションスクリプトの中で毎回クリアするためにはコメントアウトを外します。
 
 **bootstrap/contexts/dev.php**
-
 ```php
 //
 // The cache is cleared on each request via the following script. We understand that you may want to debug
@@ -274,6 +276,7 @@ require $appDir . '/bin/clear.php';
 
 `Add`クラスのコンストラクタで`monolog`オブジェクトを受け取りプロパティに格納します。ログ出力ではそのロガーを使います。
 
+**src/Resource/App/Add.php**
 ```php
 <?php
 
@@ -319,6 +322,7 @@ class Add extends ResourceObject
 
 メソッドの実行時間を計測するインターセプターはこのようになります。
 
+**src/Interceptor/BenchMarker.php**
 ```php
 <?php
 
@@ -341,6 +345,7 @@ class BenchMarker implements MethodInterceptor
     }
 }
 ```
+
 [MethodInvocation](http://www.bear-project.net/Ray.Aop/build/apigen/class-Ray.Aop.MethodInvocation.html)インターフェイスの`$invocation`に"メソッド実行オブジェクト"が渡され`$invocation->proceed()`とすると対象のメソッドを実行します。
 
 例えばこのインターセプターを`Add`クラスの`onGet`メソッドにバインドすると`$invocation->proceed()`で足し算の結果が返ります。
@@ -375,6 +380,7 @@ class AppModule extends AbstractModule
     }
 }
 ```
+
 `AbstractModule::requestInjection()`メソッドはここでは、`new Koriym\Work\Interceptor\BenchMarker()`と同じ動作をします。
 
 これで、`Add`クラスのすべてのメソッドに対して`BenchMarker`がバインドされました。実行して画面に実行時間を表示させましょう。
@@ -415,6 +421,7 @@ $this->bindInterceptor(
 
 計測するメソッドにアノテートします。
 
+**src/Resource/App/Add.php**
 ```php
 <?php
 
@@ -450,6 +457,7 @@ class Add extends ResourceObject
     }
 }
 ```
+
 アノテーションはuse文を使ってフルパスで指定する必要があります。
 実行してみて同じように結果が出力されることを確認しましょう。
 
@@ -460,6 +468,7 @@ class Add extends ResourceObject
 実行時間の出力先を画面ではなくログにするように変更しましょう。
 ロガーインターフェイスのバインディングがされているので、新たに設定をすることなく`@Inject`をアノテートするだけでログオブジェクトを受け取ることができます。
 
+**src/Interceptor/BenchMarker.php**
 ```php
 <?php
 
@@ -494,6 +503,7 @@ class BenchMarker implements MethodInterceptor
     }
 }
 ```
+
 今までは`$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')`は`new`と同じ動作でしたがここでは依存解決してインスタンスを生成しました。
 
 実行して`var/log/debug.log`に実行時間のログが出力されることを確認しましょう。
