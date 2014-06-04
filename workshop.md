@@ -494,6 +494,6 @@ class BenchMarker implements MethodInterceptor
     }
 }
 ```
+今までは`$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')`は`new`と同じ動作でしたがここでは依存解決してインスタンスを生成しました。
 
 実行してみて、`var/log/debug.log`に実行時間のログが出力されることを確認しましょう。
-
