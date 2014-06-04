@@ -378,14 +378,15 @@ class AppModule extends AbstractModule
 
 これで、`Add`クラスのすべてのメソッドに対して`BenchMarker`がバインドされました。実行して画面に実行時間を表示させましょう。
 
-### アノテーションによるインターセプターのバインド
+### アノテーションでバインド
 
-インターセプターによるAOPが実装できましたが、別のメソッドでも実行時間の計測をしたくなった時に、今の実装ではバインドの定義を都度追加する必要があります。
+名前によるマッチングでメソッドを指定しましたが、次は`@BenchMark`とアノテーションをつけたメソッドにインターセプターをバインドするように変更しましょう。
 
-そこで、`@BenchMark`とアノテーションをつけたメソッドにインターセプターをバインドするように変更しましょう。
+まずはアノテーションクラスを実装します。BEAR.Sundayでは[Doctrine Annotation](http://docs.doctrine-project.org/projects/doctrine-common/en/latest/reference/annotations.html)を使います。
 
-まずはアノテーションクラスを実装します。このアノテーション自体は何も処理をしないので、中身は空でよいです。
+アノテーションファイルを作成します。
 
+**src/Annotation/Benchmark.php**
 ```php
 <?php
 
@@ -401,7 +402,7 @@ class BenchMark implements Annotation
 }
 ```
 
-次に、バインドの定義を変更します。先ほどは`startsWith`でマッチングしましたが、今度は`annotatedWith`を使います。
+バインドの定義を`annotatedWith`を使ったものに変更します。
 
 ```php
 $this->bindInterceptor(
@@ -411,7 +412,7 @@ $this->bindInterceptor(
 );
 ```
 
-最後に、`Add::onGet`メソッドにアノテーションを付けてあげれば完成です。
+計測するメソッドにアノテートします。
 
 ```php
 <?php
@@ -428,7 +429,7 @@ class Add extends ResourceObject
     private $logger;
 
     /**
-     * @inject
+     * @Inject
      */
     public function __construct(LoggerInterface $logger)
     {
@@ -448,9 +449,9 @@ class Add extends ResourceObject
     }
 }
 ```
+実行してみて同じように結果が出力されることを確認しましょう。
 
-実行してみて、先ほどと同じように結果が出力されることを確認しましょう。
-
+> アノテーションはuse文を使ってフルパスで指定する必要があります。
 > AOP機能の詳細は [BEAR.Sundayのマニュアル](http://bearsunday.github.io/manual/ja/aop.html) や [Ray.AopのREADME](https://github.com/koriym/Ray.AOP) をご覧ください。
 
 ### 実行時間の出力先を、画面表示ではなくログ出力に変更してみる（インターセプターへのDI）
