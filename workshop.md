@@ -458,7 +458,7 @@ class Add extends ResourceObject
 ### インターセプターにDI
 
 実行時間の出力先を画面ではなくログにするように変更しましょう。
-ロガーインターフェイスのバインディングがされているので、新たに設定をすることなく`@Inject`をアノテートするだけでログオブジェクトが受け取れます。
+ロガーインターフェイスのバインディングがされているので、新たに設定をすることなく`@Inject`をアノテートするだけでログオブジェクトを受け取ることができます。
 
 ```php
 <?php
@@ -496,4 +496,4 @@ class BenchMarker implements MethodInterceptor
 ```
 今までは`$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')`は`new`と同じ動作でしたがここでは依存解決してインスタンスを生成しました。
 
-実行してみて、`var/log/debug.log`に実行時間のログが出力されることを確認しましょう。
+実行して`var/log/debug.log`に実行時間のログが出力されることを確認しましょう。
