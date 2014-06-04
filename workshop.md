@@ -370,11 +370,12 @@ class AppModule extends AbstractModule
         $this->bindInterceptor(
             $this->matcher->startsWith('Koriym\Work\Resource\App\Add'), // クラスの指定
             $this->matcher->any(), // メソッドの指定
-            [new BenchMarker()] //　インターセプター
+            [$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')] //　インターセプター
         );
     }
 }
 ```
+`AbstractModule::requestInjection()`メソッドはここでは、`new Koriym\Work\Interceptor\BenchMarker()`と同じ動作をします。
 
 これで、`Add`クラスのすべてのメソッドに対して`BenchMarker`がバインドされました。実行して画面に実行時間を表示させましょう。
 
@@ -408,7 +409,7 @@ class BenchMark implements Annotation
 $this->bindInterceptor(
     $this->matcher->any(),
     $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'),
-    [new BenchMarker()]
+    [$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')]
 );
 ```
 
@@ -449,18 +450,15 @@ class Add extends ResourceObject
     }
 }
 ```
+アノテーションはuse文を使ってフルパスで指定する必要があります。
 実行してみて同じように結果が出力されることを確認しましょう。
 
-> アノテーションはuse文を使ってフルパスで指定する必要があります。
 > AOP機能の詳細は [BEAR.Sundayのマニュアル](http://bearsunday.github.io/manual/ja/aop.html) や [Ray.AopのREADME](https://github.com/koriym/Ray.AOP) をご覧ください。
 
-### 実行時間の出力先を、画面表示ではなくログ出力に変更してみる（インターセプターへのDI）
+### インターセプターにDI
 
-今の実装では、インターセプターで計測した実行時間は`var_dump`で画面に出力されてしまいますが、これをログに出力するように変更してみましょう。
-
-もちろん、ロガーはDIによってインジェクトします。
-
-まずは、`BenchMarker`を、ロガーをインジェクトできるように拡張しましょう。
+実行時間の出力先を画面ではなくログにするように変更しましょう。
+ロガーインターフェイスのバインディングがされているので、新たに設定をすることなく`@Inject`をアノテートするだけでログオブジェクトが受け取れます。
 
 ```php
 <?php
@@ -505,21 +503,8 @@ class BenchMarker implements MethodInterceptor
 $this->bindInterceptor(
     $this->matcher->any(),
     $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'),
-    [new BenchMarker()]
-);
-```
-
-なので、この部分を`new`ではなくDIコンテナからインスタンスをもらってくるように書き換える必要があります。
-`AppModule`の`requestInjection`メソッドがその機能を提供しています。
-
-```php
-$this->bindInterceptor(
-    $this->matcher->any(),
-    $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'),
     [$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')]
 );
 ```
-
-これで、インターセプターにロガーがインジェクトされるようになりました。
-
 実行してみて、`var/log/debug.log`に実行時間のログが出力されることを確認しましょう。
+
