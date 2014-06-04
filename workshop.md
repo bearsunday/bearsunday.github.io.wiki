@@ -11,7 +11,6 @@ Installing bear/skeleton (0.10.2)
 
 ## フレームワークのインストール
 
-`BEAR.Sunday`フレームワークを依存としてインストールします。
 ```
 $ cd Koriym.Work
 $ composer install
