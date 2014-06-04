@@ -387,7 +387,7 @@ class AppModule extends AbstractModule
 
 アノテーションファイルを作成します。
 
-**src/Annotation/Benchmark.php**
+**src/Annotation/BenchMark.php**
 ```php
 <?php
 
