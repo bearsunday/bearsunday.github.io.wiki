@@ -495,16 +495,5 @@ class BenchMarker implements MethodInterceptor
 }
 ```
 
-`Psr\Log\LoggerInterface`に対するmonologのバインドは既に定義してあるので、これで完成・・・ではありません。
-
-今のままだと、インターセプターとしてバインドされる`BenchMarker`のインスタンスは、`bindInterceptor`の引数内で`new`して作ってしまっているため、DIでロガーをインジェクトすることが出来ません。
-
-```php
-$this->bindInterceptor(
-    $this->matcher->any(),
-    $this->matcher->annotatedWith('Koriym\Work\Annotation\BenchMark'),
-    [$this->requestInjection('Koriym\Work\Interceptor\BenchMarker')]
-);
-```
 実行してみて、`var/log/debug.log`に実行時間のログが出力されることを確認しましょう。
 
