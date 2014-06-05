@@ -532,7 +532,7 @@ class User extends ResourceObject
      */
     public function onGet($id = 0)
     {
-        $this['user'] =  $this->data[$id];
+        $this->body = $this->data[$id];
 
         return $this;
     }
