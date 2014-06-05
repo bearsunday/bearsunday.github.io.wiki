@@ -345,7 +345,7 @@ class BenchMarker implements MethodInterceptor
 }
 ```
 
-[MethodInvocation](http://www.bear-project.net/Ray.Aop/build/apigen/class-Ray.Aop.MethodInvocation.html) インターフェイスの`$invocation`に"メソッド実行オブジェクト"が渡され`$invocation->proceed()`とすると対象のメソッドを実行します。
+[MethodInvocation](http://www.bear-project.net/Ray.Aop/build/apigen/class-Ray.Aop.MethodInvocation.html) インターフェイスの`$invocation`に「メソッド実行オブジェクト」が渡され`$invocation->proceed()`とすると対象のメソッドを実行します。
 
 例えばこのインターセプターを`Add`クラスの`onGet`メソッドにバインドすると`$invocation->proceed()`で足し算の結果が返ります。
 
@@ -577,7 +577,7 @@ class User extends ResourceObject
 
 `rel`で指定された名前で`src`で指定したリソースが埋め込まれます。URIには`onGet`で渡された`$id`をそのままappリソースに渡しています。
 
-> URIに動的要素を加える時は [RFC-6570](http://tools.ietf.org/html/rfc6570) の[URI Template](https://github.com/ioseb/uri-template) を用います。
+> URIに動的要素を加える時は [RFC-6570](http://tools.ietf.org/html/rfc6570) の [URI Template](https://github.com/ioseb/uri-template) を用います。
 
 この`@Embed`アノテーションによるリソースのセットは以下のコードと同じ事を行っています。
 
