@@ -199,7 +199,7 @@ http://0.0.0.0:8082/calc?a=1&b=2
 
 このように必要なものを自らが取得するのではなく、外部からの代入に期待する仕組みを [DI](http://ja.wikipedia.org/wiki/%E4%BE%9D%E5%AD%98%E6%80%A7%E3%81%AE%E6%B3%A8%E5%85%A5) といいます。
 
-ロガーインターフェイスは`vendor/psr/log`の[PSR3](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-3-logger-interface.md)のロガーインターフェイスを使用します。
+ロガーインターフェイスは`vendor/psr/log`の [PSR-3](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-3-logger-interface.md) のロガーインターフェイスを使用します。
 
 `monolog`は`composer`で取得します。
 
@@ -255,7 +255,7 @@ class AppModule extends AbstractModule
 }
 ```
 
-この定義はキャッシュされる事に注意してください。webサーバーで確認する時には変更が反映されるようにキャッシュをクリアします。
+この定義はキャッシュされる事に注意してください。Webサーバーで確認する時には変更が反映されるようにキャッシュをクリアします。
 
 ```
 $ php bin/clear.php
@@ -309,9 +309,9 @@ class Add extends ResourceObject
 }
 ```
 
-フレームワークはメソッドについた`@Inject`を発見すると "ここには依存が必要だ" という事を理解し、モジュールで束縛したインスタンスを代入します。そのメソッドがコンストラクタの時はコンストラクタインジェクション、その他のセッターメソッドのときはセッターインジェクションと呼ばれます。
+フレームワークはメソッドについた`@Inject`を発見すると「ここには依存が必要だ」という事を理解し、モジュールで束縛したインスタンスを代入します。そのメソッドがコンストラクタの時はコンストラクタインジェクション、その他のセッターメソッドのときはセッターインジェクションと呼ばれます。
 
-実行してみて、`var/log/debug.log` に結果が出力されていることを確認しましょう。
+実行してみて、`var/log/debug.log`に結果が出力されていることを確認しましょう。
 
 ## AOPで実行時間を計測
 
@@ -345,7 +345,7 @@ class BenchMarker implements MethodInterceptor
 }
 ```
 
-[MethodInvocation](http://www.bear-project.net/Ray.Aop/build/apigen/class-Ray.Aop.MethodInvocation.html)インターフェイスの`$invocation`に"メソッド実行オブジェクト"が渡され`$invocation->proceed()`とすると対象のメソッドを実行します。
+[MethodInvocation](http://www.bear-project.net/Ray.Aop/build/apigen/class-Ray.Aop.MethodInvocation.html) インターフェイスの`$invocation`に"メソッド実行オブジェクト"が渡され`$invocation->proceed()`とすると対象のメソッドを実行します。
 
 例えばこのインターセプターを`Add`クラスの`onGet`メソッドにバインドすると`$invocation->proceed()`で足し算の結果が返ります。
 
@@ -388,7 +388,7 @@ class AppModule extends AbstractModule
 
 名前によるマッチングでメソッドを指定しましたが、次は`@BenchMark`とアノテーションをつけたメソッドにインターセプターをバインドするように変更しましょう。
 
-まずはアノテーションクラスを実装します。BEAR.Sundayでは[Doctrine Annotation](http://docs.doctrine-project.org/projects/doctrine-common/en/latest/reference/annotations.html)を使います。
+まずはアノテーションクラスを実装します。BEAR.Sundayでは [Doctrine Annotation](http://docs.doctrine-project.org/projects/doctrine-common/en/latest/reference/annotations.html) を使います。
 
 アノテーションファイルを作成します。
 
@@ -538,6 +538,7 @@ class User extends ResourceObject
     }
 }
 ```
+
 次にリソースを表現にするためのテンプレートを作成します。
 
 **src/Resource/App/User.twig**
@@ -576,7 +577,7 @@ class User extends ResourceObject
 
 `rel`で指定された名前で`src`で指定したリソースが埋め込まれます。URIには`onGet`で渡された`$id`をそのままappリソースに渡しています。
 
-> URIに動的要素を加える時は[RFC-6570][http://tools.ietf.org/html/rfc6570] [URI Template](https://github.com/ioseb/uri-template)を用います。
+> URIに動的要素を加える時は [RFC-6570](http://tools.ietf.org/html/rfc6570) の[URI Template](https://github.com/ioseb/uri-template) を用います。
 
 この`@Embed`アノテーションによるリソースのセットは以下のコードと同じ事を行っています。
 
@@ -601,19 +602,19 @@ HTMLの`<img>`や`<script>`、それに`<iframe>`タグをイメージしてみ�
 <html lang="ja">
 <head>
     <meta charset="utf-8">
-    <title>Wlecome to {{user.name}} page</title>
+    <title>Wlecome to {{ user.name }} page</title>
     <link href="//netdna.bootstrapcdn.com/bootswatch/3.0.0/united/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <div class="container">
-    <div>{{user}}</div>
+    <div>{{ user }}</div>
 </div>
 </body>
 </html>
 ```
-ページのテンプレートでは`{{user}}`でユーザーリソースのプレースフォルダを指定します。プレースフォルダにはアプリケーションリソースがテンプレートと合成されたマイクロコンテンツ（部分的なHTML)が展開されます。
+ページのテンプレートでは`{{ user }}`でユーザーリソースのプレースフォルダを指定します。プレースフォルダにはアプリケーションリソースがテンプレートと合成されたマイクロコンテンツ（部分的なHTML）が展開されます。
 
-`<title>`タグでは`{{user.name}}`としてユーザーリソースのnameという要素を利用しています。このようにリソースは他のリソースに埋め込まれ文字列として評価される(`{user}`)と表現（マイクロコンテンツ）になり、配列として評価されると（`{{user.name}}`）とその値が取り出されます。
+`<title>`タグでは`{{ user.name }}`としてユーザーリソースのnameという要素を利用しています。このようにリソースは他のリソースに埋め込まれ文字列として評価される（`{{ user }}`）と表現（マイクロコンテンツ）になり、配列として評価される（`{{ user.name }}`）とその値が取り出されます。
 
 ## マイクロコンテンツ
 
