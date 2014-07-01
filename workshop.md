@@ -638,7 +638,11 @@ HTMLの`<img>`や`<script>`、それに`<iframe>`タグをイメージしてみ�
 ```php
 <?php
 $app = require __DIR__ . '/bootstrap/instance.php';
-$user = $app->resource->get->uri('app://self/user')->withQuery(['id' => 0])->eager->request();
+$user = $app->resource
+    ->get
+    ->uri('app://self/user')
+    ->withQuery(['id' => 0])
+    ->eager->request();
 ?>
 
 <!DOCTYPE html>
